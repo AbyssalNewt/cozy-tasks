@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://eanrh686vxab"]
+
+[ext_resource type="Script" uid="uid://dtyj2y0b8gc4a" path="res://Scripts/TimeRow.cs" id="1_p8kf0"]
+
+[node name="Control" type="HBoxContainer" unique_id=677304071 node_paths=PackedStringArray("_hourSpinBox", "_minuteSpinBox", "_secondSpinBox", "_deleteButton")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_p8kf0")
+_hourSpinBox = NodePath("SpinBox")
+_minuteSpinBox = NodePath("SpinBox2")
+_secondSpinBox = NodePath("SpinBox3")
+_deleteButton = NodePath("Button")
+
+[node name="SpinBox" type="SpinBox" parent="." unique_id=824900578]
+layout_mode = 2
+max_value = 23.0
+rounded = true
+
+[node name="Label2" type="Label" parent="." unique_id=2111085863]
+layout_mode = 2
+text = ":"
+
+[node name="SpinBox2" type="SpinBox" parent="." unique_id=1607403612]
+layout_mode = 2
+max_value = 59.0
+rounded = true
+custom_arrow_step = 15.0
+
+[node name="Label" type="Label" parent="." unique_id=381955762]
+layout_mode = 2
+text = ":"
+
+[node name="SpinBox3" type="SpinBox" parent="." unique_id=529334293]
+layout_mode = 2
+max_value = 59.0
+rounded = true
+custom_arrow_step = 15.0
+
+[node name="Button" type="Button" parent="." unique_id=2053341293]
+layout_mode = 2
+text = "X"

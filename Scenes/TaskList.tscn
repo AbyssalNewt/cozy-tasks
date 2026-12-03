@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cj78yyv7qpf01" path="res://Scripts/TaskListView.cs" id="1_qqfr0"]
 [ext_resource type="PackedScene" uid="uid://dpe5h2yapp5po" path="res://Scenes/TaskRow.tscn" id="2_vmo41"]
 [ext_resource type="Script" uid="uid://dcuvc30h1xs07" path="res://Scripts/TaskListController.cs" id="3_14whs"]
+[ext_resource type="PackedScene" uid="uid://dp2d5bfljdqki" path="res://Scenes/TaskEdit.tscn" id="4_y6mpm"]
 
 [node name="Control" type="Control" unique_id=973778090]
 layout_mode = 3
@@ -11,13 +12,22 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("3_14whs")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=440341045 node_paths=PackedStringArray("_listContainer")]
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=440341045 node_paths=PackedStringArray("_listContainer", "_taskEditPanel")]
 layout_mode = 0
 offset_right = 1004.61523
 offset_bottom = 503.01532
 script = ExtResource("1_qqfr0")
 _taskRowScene = ExtResource("2_vmo41")
 _listContainer = NodePath("VBoxContainer")
+_taskEditPanel = NodePath("../PanelContainer")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=906965297]
 layout_mode = 2
+
+[node name="Button" type="Button" parent="ScrollContainer/VBoxContainer" unique_id=1351023270]
+layout_mode = 2
+text = "Add Task"
+
+[node name="PanelContainer" parent="." unique_id=273378357 instance=ExtResource("4_y6mpm")]
+visible = false
+layout_mode = 0

@@ -8,6 +8,7 @@ public partial class TaskListView : Control
 	
 	// Drag your VBoxContainer node here in the Godot Inspector
 	[Export] private VBoxContainer _listContainer = null!;
+	[Export] private TaskEdit _taskEditPanel = null!;
 
 	private DateTime _selectedDate = DateTime.Today;
 
@@ -19,7 +20,7 @@ public partial class TaskListView : Control
 		{
 			TaskManager.Instance.TasksUpdated += RefreshList;
 		}
-
+		_taskEditPanel.Visible = false;
 		RefreshList();
 	}
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -51,6 +52,16 @@ public partial class TaskListView : Control
 			TaskRow row = _taskRowScene.Instantiate<TaskRow>();
 			_listContainer.AddChild(row);
 			row.Setup(def);
+			row.EditRequested += OnRowEditRequested;
+		}
+	}
+	private void OnRowEditRequested(String idString)
+	{
+			GD.Print("Opening Edit Panel");
+		if (Guid.TryParse(idString, out Guid definitionId))
+		{
+			_taskEditPanel.Visible = true;
+			_taskEditPanel.Setup(TaskManager.Instance.GetAllDefinitions()[definitionId]);
 		}
 	}
 	public override void _ExitTree()

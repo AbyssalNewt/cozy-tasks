@@ -1,11 +1,41 @@
 [gd_scene format=3 uid="uid://dp2d5bfljdqki"]
 
 [ext_resource type="Script" uid="uid://j6tooywq65vo" path="res://Scripts/TaskEdit.cs" id="1_gsa5p"]
+[ext_resource type="PackedScene" uid="uid://eanrh686vxab" path="res://Scenes/TimeRow.tscn" id="2_s8ijy"]
+[ext_resource type="PackedScene" uid="uid://kcj2ebhecp43" path="res://Scenes/TaskScopeDialog.tscn" id="3_x3dbi"]
+[ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="4_x3dbi"]
 
-[node name="PanelContainer" type="PanelContainer" unique_id=273378357]
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1d2b"]
+atlas = ExtResource("4_x3dbi")
+region = Rect2(1632, 141, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdhae"]
+atlas = ExtResource("4_x3dbi")
+region = Rect2(1728, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0c3o"]
+atlas = ExtResource("4_x3dbi")
+region = Rect2(2208, 717, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yiifr"]
+atlas = ExtResource("4_x3dbi")
+region = Rect2(2304, 720, 48, 48)
+
+[node name="PanelContainer" type="PanelContainer" unique_id=273378357 node_paths=PackedStringArray("_titleLineEdit", "_descTextEdit", "_timesContainer", "_addTimeButton", "_durationRow", "_patternOptionButton", "_weeklyDayPickerContainer", "_deleteButton", "_saveButton")]
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("1_gsa5p")
+_titleLineEdit = NodePath("MarginContainer/VBoxContainer/Title")
+_descTextEdit = NodePath("MarginContainer/VBoxContainer/Description")
+_timeRowScene = ExtResource("2_s8ijy")
+_timesContainer = NodePath("MarginContainer/VBoxContainer/Times")
+_addTimeButton = NodePath("MarginContainer/VBoxContainer/Times/AddTime")
+_durationRow = NodePath("MarginContainer/VBoxContainer/Duration")
+_patternOptionButton = NodePath("MarginContainer/VBoxContainer/Pattern")
+_weeklyDayPickerContainer = NodePath("MarginContainer/VBoxContainer/WeeklyPicker")
+_scopeDialogScene = ExtResource("3_x3dbi")
+_deleteButton = NodePath("MarginContainer/VBoxContainer/Delete")
+_saveButton = NodePath("MarginContainer/VBoxContainer/Save")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=693235887]
 layout_mode = 2
@@ -15,18 +45,83 @@ layout_mode = 2
 
 [node name="Title" type="LineEdit" parent="MarginContainer/VBoxContainer" unique_id=1753250677]
 layout_mode = 2
+placeholder_text = "Title"
 
 [node name="Description" type="TextEdit" parent="MarginContainer/VBoxContainer" unique_id=709089566]
+custom_minimum_size = Vector2(0, 160)
+propagate_maximum_size = true
+layout_mode = 2
+size_flags_vertical = 3
+placeholder_text = "Decription"
+
+[node name="Duration" parent="MarginContainer/VBoxContainer" unique_id=677304071 instance=ExtResource("2_s8ijy")]
 layout_mode = 2
 
-[node name="Duration" type="SpinBox" parent="MarginContainer/VBoxContainer" unique_id=1764274862]
+[node name="Times" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=705436358]
 layout_mode = 2
+
+[node name="AddTime" type="Button" parent="MarginContainer/VBoxContainer/Times" unique_id=1207992668]
+layout_mode = 2
+text = "Add Time"
 
 [node name="Pattern" type="OptionButton" parent="MarginContainer/VBoxContainer" unique_id=908274520]
 layout_mode = 2
+item_count = 5
+popup/item_0/text = "Not Scheduled"
+popup/item_0/id = 4
+popup/item_1/text = "None"
+popup/item_1/id = 0
+popup/item_2/text = "Daily"
+popup/item_2/id = 1
+popup/item_3/text = "Weekly"
+popup/item_3/id = 2
+popup/item_4/text = "Monthly"
+popup/item_4/id = 3
 
-[node name="Delete" type="Button" parent="MarginContainer/VBoxContainer" unique_id=560174338]
+[node name="WeeklyPicker" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=976569099]
 layout_mode = 2
 
-[node name="Save" type="Button" parent="MarginContainer/VBoxContainer" unique_id=2056241064]
+[node name="Monday" type="Button" parent="MarginContainer/VBoxContainer/WeeklyPicker" unique_id=1049224197]
 layout_mode = 2
+toggle_mode = true
+text = "Monday"
+
+[node name="Tuesday" type="Button" parent="MarginContainer/VBoxContainer/WeeklyPicker" unique_id=2105423967]
+layout_mode = 2
+toggle_mode = true
+text = "Tuesday"
+
+[node name="Wednesday" type="Button" parent="MarginContainer/VBoxContainer/WeeklyPicker" unique_id=114915661]
+layout_mode = 2
+toggle_mode = true
+text = "Wednesday"
+
+[node name="Thursday" type="Button" parent="MarginContainer/VBoxContainer/WeeklyPicker" unique_id=1320253470]
+layout_mode = 2
+toggle_mode = true
+text = "Thursday"
+
+[node name="Friday" type="Button" parent="MarginContainer/VBoxContainer/WeeklyPicker" unique_id=1954046275]
+layout_mode = 2
+toggle_mode = true
+text = "Friday"
+
+[node name="Saturday" type="Button" parent="MarginContainer/VBoxContainer/WeeklyPicker" unique_id=1822545467]
+layout_mode = 2
+toggle_mode = true
+text = "Saturday"
+
+[node name="Sunday" type="Button" parent="MarginContainer/VBoxContainer/WeeklyPicker" unique_id=1144002110]
+layout_mode = 2
+toggle_mode = true
+text = "Sunday"
+
+[node name="Save" type="TextureButton" parent="MarginContainer/VBoxContainer" unique_id=438157991]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_g1d2b")
+texture_pressed = SubResource("AtlasTexture_hdhae")
+
+[node name="Delete" type="TextureButton" parent="MarginContainer/VBoxContainer" unique_id=396500200]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_y0c3o")
+texture_pressed = SubResource("AtlasTexture_yiifr")

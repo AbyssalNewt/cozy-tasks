@@ -1,8 +1,17 @@
 [gd_scene format=3 uid="uid://dpe5h2yapp5po"]
 
 [ext_resource type="Script" uid="uid://bbn3jffijce52" path="res://Scripts/TaskRow.cs" id="1_vef6k"]
+[ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="2_krql5"]
 
-[node name="PanelContainer" type="PanelContainer" unique_id=1918832393 node_paths=PackedStringArray("_completedCheckBox", "_titleLabel", "_timeLabel", "_descriptionLabel", "_detailsLabel")]
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1d2b"]
+atlas = ExtResource("2_krql5")
+region = Rect2(2208, 813, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdhae"]
+atlas = ExtResource("2_krql5")
+region = Rect2(2304, 816, 48, 48)
+
+[node name="PanelContainer" type="PanelContainer" unique_id=1918832393 node_paths=PackedStringArray("_completedCheckBox", "_titleLabel", "_timeLabel", "_descriptionLabel", "_detailsLabel", "_editButton")]
 offset_left = 48.0
 offset_right = 48.0
 offset_bottom = 40.0
@@ -12,6 +21,7 @@ _titleLabel = NodePath("MarginContainer/HBoxContainer/VBoxContainer/Title")
 _timeLabel = NodePath("MarginContainer/HBoxContainer/VBoxContainer/Time")
 _descriptionLabel = NodePath("MarginContainer/HBoxContainer/VBoxContainer/Description")
 _detailsLabel = NodePath("MarginContainer/HBoxContainer/Details")
+_editButton = NodePath("MarginContainer/HBoxContainer/Edit")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=995994718]
 layout_mode = 2
@@ -41,3 +51,8 @@ layout_mode = 2
 
 [node name="Details" type="Label" parent="MarginContainer/HBoxContainer" unique_id=2123651677]
 layout_mode = 2
+
+[node name="Edit" type="TextureButton" parent="MarginContainer/HBoxContainer" unique_id=1623945112]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_g1d2b")
+texture_pressed = SubResource("AtlasTexture_hdhae")

@@ -40,7 +40,7 @@ public partial class FurniturePlacementController : Node2D
 		Vector2 mousePosition = Placement.Floor.ToLocal(GetGlobalMousePosition());
 		Vector2I cell = Placement.GetGridPosition(mousePosition);
 
-		preview.OriginCell = cell;
+		preview.OriginCell = new(cell.X-1, cell.Y-1);
 		preview.GlobalPosition = Placement.GetWorldPosition(cell);
 
 		bool valid = Placement.CanPlace(
@@ -128,7 +128,7 @@ public partial class FurniturePlacementController : Node2D
 
 		Vector2I tileSize = Placement.Floor.TileSet.TileSize;
 
-		preview.Setup(id, texture, tileSize / 3, interaction);
+		preview.Setup(id, texture, tileSize, interaction);
 		preview.SetPreview(false);
 
 		GD.Print($"Selected: {id}");
@@ -152,6 +152,8 @@ public partial class FurniturePlacementController : Node2D
 		if (preview == null)
 			return;
 
+		GD.Print(preview.OriginCell);
+		GD.Print(preview.PlacementSize);
 		if (!Placement.CanPlace(
 			preview.OriginCell,
 			preview.PlacementSize))

@@ -254,7 +254,7 @@ public partial class TaskManager : Node
 			IsRescheduled = isRescheduled,
 			Description = def.Description,
 			Duration = def.Duration,
-			Rule = def.Rule,
+			Pattern = def.Rule?.Pattern ?? null,
 			Reward = def.Reward
 		};
 	}
@@ -284,6 +284,6 @@ public class TaskInstanceViewModel
 	public bool IsRescheduled { get; set; }
 	public String? Description { get; set; }
 	public TimeSpan Duration { get; set; }
-	public RecurrenceRule? Rule { get; set; }
+	public RecurrencePattern? Pattern { get; set; }
 	public int Reward { set; get; }
 }
