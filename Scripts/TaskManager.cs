@@ -135,7 +135,14 @@ public partial class TaskManager : Node
 					AllowedDays = weekdays ?? curTask.Rule?.AllowedDays ?? []
 				}
 			};
-			DiscontinueTask(curTask.Id);
+			if (curTask.Rule == null)
+			{
+				DeleteTask(curTask.Id);
+			}
+			else
+			{
+				DiscontinueTask(curTask.Id);
+			}
 			_definitions.Add(newTask.Id, newTask);
 		}
 		else if (MetadataDiffers(taskId, title ?? curTask.Title, description ?? curTask.Description, icon ?? curTask.Icon, reward ?? curTask.Reward, duration ?? curTask.Duration))

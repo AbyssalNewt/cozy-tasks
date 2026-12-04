@@ -8,7 +8,7 @@ public partial class TimeRow : HBoxContainer
 	[Export] private SpinBox _hourSpinBox = null!;
 	[Export] private SpinBox _minuteSpinBox = null!;
 	[Export] private SpinBox _secondSpinBox = null!;
-	[Export] private Button _deleteButton = null!;
+	[Export] private TextureButton _deleteButton = null!;
 
 	// Signal to notify the parent form when this row wants to be deleted
 	[Signal]

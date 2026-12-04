@@ -192,16 +192,17 @@ public partial class TaskEdit : PanelContainer
 		}
 		else
 		{
+			bool isScheduled = _patternOptionButton.GetSelectedId() == 4;
 			TaskManager.Instance.UpdateTask(
 				taskId: _definition.Id,
 				title: title,
 				description: description,
 				icon: "default_icon",
-				times: _patternOptionButton.GetSelectedId() == 4? null : times,
+				times: isScheduled? null : times,
 				duration: duration,
-				pattern: _patternOptionButton.GetSelectedId() == 4? null : pattern,
-				startDate: _patternOptionButton.GetSelectedId() == 4? null : DateTime.Today,
-				weekdays: _patternOptionButton.GetSelectedId() == 4? null : GetSelectedWeekdays()
+				pattern: isScheduled? null : pattern,
+				startDate: isScheduled? null : DateTime.Today,
+				weekdays: isScheduled? null : GetSelectedWeekdays()
 			);
 		}
 		

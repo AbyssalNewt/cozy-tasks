@@ -46,6 +46,19 @@ layout_mode = 2
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer" unique_id=2121537230]
 layout_mode = 2
 
+[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer" unique_id=1304914067]
+layout_mode = 2
+
+[node name="Save" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=438157991]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_g1d2b")
+texture_pressed = SubResource("AtlasTexture_hdhae")
+
+[node name="Quit" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=396500200]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_y0c3o")
+texture_pressed = SubResource("AtlasTexture_yiifr")
+
 [node name="Title" type="LineEdit" parent="ScrollContainer/MarginContainer/VBoxContainer" unique_id=1753250677]
 layout_mode = 2
 placeholder_text = "Title"
@@ -118,16 +131,3 @@ text = "Saturday"
 layout_mode = 2
 toggle_mode = true
 text = "Sunday"
-
-[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/MarginContainer/VBoxContainer" unique_id=1304914067]
-layout_mode = 2
-
-[node name="Save" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=438157991]
-layout_mode = 2
-texture_normal = SubResource("AtlasTexture_g1d2b")
-texture_pressed = SubResource("AtlasTexture_hdhae")
-
-[node name="Quit" type="TextureButton" parent="ScrollContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=396500200]
-layout_mode = 2
-texture_normal = SubResource("AtlasTexture_y0c3o")
-texture_pressed = SubResource("AtlasTexture_yiifr")

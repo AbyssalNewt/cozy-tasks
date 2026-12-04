@@ -10,6 +10,7 @@ public partial class TaskListView : Control
 	[Export] private VBoxContainer _listContainer = null!;
 	[Export] private TaskEdit _taskEditPanel = null!;
 	[Export] private TextureButton _addTaskButton = null!;
+	[Export] private TextureButton _backButton = null!;
 
 	private DateTime _selectedDate = DateTime.Today;
 
@@ -23,6 +24,7 @@ public partial class TaskListView : Control
 		}
 		_taskEditPanel.Visible = false;
 		_addTaskButton.Pressed += OnAddTaskPressed;
+		_backButton.Pressed += OnBackPressed;
 		RefreshList();
 	}
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -58,7 +60,7 @@ public partial class TaskListView : Control
 	{
 		foreach (Node child in _listContainer.GetChildren())
 		{
-			if (child == _addTaskButton)
+			if (child is HBoxContainer)
 			{
 				continue;
 			}
@@ -72,6 +74,17 @@ public partial class TaskListView : Control
 		AddCategorySection("Unscheduled", definitions.Where(d => d.Rule == null).ToList());
 		AddCategorySection("Scheduled (Active)", definitions.Where(d => d.Rule != null && (!d.Rule.EndDate.HasValue || d.Rule.EndDate.Value > DateTime.Now)).ToList());
 		AddCategorySection("Scheduled (Ended)", definitions.Where(d => d.Rule != null && d.Rule.EndDate.HasValue && d.Rule.EndDate.Value <= DateTime.Now).ToList());
+
+		ResizeParent();
+	}
+	private void ResizeParent()
+	{
+		float contentWidth = _listContainer.GetCombinedMinimumSize().X + 32f;
+		if (GetParent() is Control drawer)
+		{
+			drawer.CustomMinimumSize = new Vector2(Mathf.Max(contentWidth, 240f), drawer.CustomMinimumSize.Y);
+			drawer.Size = new Vector2(Mathf.Max(contentWidth, 240f), drawer.Size.Y);
+		}		
 	}
 	private void OnRowEditRequested(String idString)
 	{
@@ -86,7 +99,15 @@ public partial class TaskListView : Control
 	{
 		GD.Print("Opening Task Edit Panel for new task");
 		_taskEditPanel.Visible = true;
-		_taskEditPanel.Setup(null); // Or _taskEditPanel.Clear() / ResetForNewTask() depending on your TaskEdit API
+		_taskEditPanel.Setup(null);
+	}
+	private void OnBackPressed()
+	{
+		if (GetParent() is Control parent)
+		{
+			parent.Visible = false;
+			parent.MouseFilter = MouseFilterEnum.Ignore;
+		}
 	}
 	public override void _ExitTree()
 	{

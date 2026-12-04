@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Cozytasks.Scripts;
 
-public partial class TaskListController : Node
+public partial class TaskListController : PanelContainer
 {
 	public override void _Ready()
 	{

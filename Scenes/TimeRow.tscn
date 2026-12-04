@@ -1,6 +1,15 @@
 [gd_scene format=3 uid="uid://eanrh686vxab"]
 
 [ext_resource type="Script" uid="uid://dtyj2y0b8gc4a" path="res://Scripts/TimeRow.cs" id="1_p8kf0"]
+[ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="2_ye4p5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1d2b"]
+atlas = ExtResource("2_ye4p5")
+region = Rect2(1776, 141, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdhae"]
+atlas = ExtResource("2_ye4p5")
+region = Rect2(1872, 144, 48, 48)
 
 [node name="Control" type="HBoxContainer" unique_id=677304071 node_paths=PackedStringArray("_hourSpinBox", "_minuteSpinBox", "_secondSpinBox", "_deleteButton")]
 anchors_preset = 15
@@ -39,6 +48,7 @@ max_value = 59.0
 rounded = true
 custom_arrow_step = 15.0
 
-[node name="Button" type="Button" parent="." unique_id=2053341293]
+[node name="Button" type="TextureButton" parent="." unique_id=1803997683]
 layout_mode = 2
-text = "X"
+texture_normal = SubResource("AtlasTexture_g1d2b")
+texture_pressed = SubResource("AtlasTexture_hdhae")

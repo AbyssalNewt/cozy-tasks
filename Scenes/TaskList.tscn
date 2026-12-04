@@ -6,6 +6,14 @@
 [ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="4_teeei"]
 [ext_resource type="PackedScene" uid="uid://dp2d5bfljdqki" path="res://Scenes/TaskEdit.tscn" id="4_y6mpm"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0c3o"]
+atlas = ExtResource("4_teeei")
+region = Rect2(1776, 525, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yiifr"]
+atlas = ExtResource("4_teeei")
+region = Rect2(1872, 528, 48, 48)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_g1d2b"]
 atlas = ExtResource("4_teeei")
 region = Rect2(1920, 141, 48, 51)
@@ -22,22 +30,30 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("3_14whs")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=440341045 node_paths=PackedStringArray("_listContainer", "_taskEditPanel", "_addTaskButton")]
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=440341045 node_paths=PackedStringArray("_listContainer", "_taskEditPanel", "_addTaskButton", "_backButton")]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
 script = ExtResource("1_qqfr0")
 _taskRowScene = ExtResource("2_vmo41")
 _listContainer = NodePath("VBoxContainer")
 _taskEditPanel = NodePath("../PanelContainer")
-_addTaskButton = NodePath("VBoxContainer/Button")
+_addTaskButton = NodePath("VBoxContainer/HBoxContainer/add")
+_backButton = NodePath("VBoxContainer/HBoxContainer/back")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=906965297]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Button" type="TextureButton" parent="ScrollContainer/VBoxContainer" unique_id=843071575]
+[node name="HBoxContainer" type="HBoxContainer" parent="ScrollContainer/VBoxContainer" unique_id=332411997]
+layout_mode = 2
+
+[node name="back" type="TextureButton" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=2094882792]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_y0c3o")
+texture_pressed = SubResource("AtlasTexture_yiifr")
+
+[node name="add" type="TextureButton" parent="ScrollContainer/VBoxContainer/HBoxContainer" unique_id=843071575]
 layout_mode = 2
 texture_normal = SubResource("AtlasTexture_g1d2b")
 texture_pressed = SubResource("AtlasTexture_hdhae")
