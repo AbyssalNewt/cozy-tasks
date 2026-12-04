@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Cozytasks.Scripts;
 
+using Cozytasks.Scripts;
 
 public class DbResult<T>
 {
@@ -21,7 +21,7 @@ public static class Visibility
  
 public class Profile
 {
-	public Guid Id { get; set; }
+	public System.Guid Id { get; set; }
 	public string DisplayName { get; set; }
 	public string Avatar { get; set; }
 	public string AccountType { get; set; }   // "adult" or "child"
@@ -33,7 +33,7 @@ public class Profile
 }
 public class Household
 {
-	public Guid Id { get; set; }
+	public System.Guid Id { get; set; }
 	public string Name { get; set; }
 	public string InviteCode { get; set; }
 }
@@ -47,33 +47,33 @@ public class HouseholdMembership
 public class HouseholdMember
 {
 	public string Role { get; set; }
-	public Guid UserId { get; set; }
+	public System.Guid UserId { get; set; }
 	public Profile Profile { get; set; }
 }
  
 public class Friendship
 {
-	public Guid Id { get; set; }
-	public Guid RequesterId { get; set; }
-	public Guid AddresseeId { get; set; }
+	public System.Guid Id { get; set; }
+	public System.Guid RequesterId { get; set; }
+	public System.Guid AddresseeId { get; set; }
 	public string Status { get; set; }        // "pending" or "accepted"
 	public Profile Requester { get; set; }
 	public Profile Addressee { get; set; }
  
 	/// The other person in this friendship.
-	public Profile Other(Guid me) => RequesterId == me ? Addressee : Requester;
+	public Profile Other(System.Guid me) => RequesterId == me ? Addressee : Requester;
 	/// True if someone sent the the user this request and the user hasn't answered yet.
-	public bool IsIncomingRequest(Guid me) => Status == "pending" && AddresseeId == me;
+	public bool IsIncomingRequest(System.Guid me) => Status == "pending" && AddresseeId == me;
 }
  
 /// A task row from the database. Use ToDefinition() to get the game's TaskDefinition.
 public class TaskRecord
 {
-	public Guid Id { get; set; }
-	public Guid OwnerId { get; set; }
-	public Guid? HouseholdId { get; set; }    // null = personal task
+	public System.Guid Id { get; set; }
+	public System.Guid OwnerId { get; set; }
+	public System.Guid? HouseholdId { get; set; }    // null = personal task
 	public string Visibility { get; set; } = global::Visibility.Individual;
-	public Guid? AssignedTo { get; set; }     // null = anyone in the household
+	public System.Guid? AssignedTo { get; set; }     // null = anyone in the household
  
 	public string Title { get; set; }
 	public string Description { get; set; }
@@ -175,8 +175,8 @@ public class TaskRecord
 			["excluded_dates"] = ExcludedDates.Select(d => d.ToString(DateTimeFormat, CultureInfo.InvariantCulture)).ToList(),
 			["rescheduled_dates"] = RescheduledDates,
 		};
-		if (includeId && Id != Guid.Empty) row["id"] = Id;
-		if (OwnerId != Guid.Empty) row["owner_id"] = OwnerId;
+		if (includeId && Id != System.Guid.Empty) row["id"] = Id;
+		if (OwnerId != System.Guid.Empty) row["owner_id"] = OwnerId;
 		return row;
 	}
 	private static DateTime ParseDateTime(string s) =>
@@ -205,7 +205,7 @@ public class AuthSession
  
 public class AuthUser
 {
-	public Guid Id { get; set; }
+	public System.Guid Id { get; set; }
 	public string Email { get; set; }
 }
  

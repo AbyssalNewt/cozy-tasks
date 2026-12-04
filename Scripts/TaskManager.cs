@@ -3,6 +3,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Cozytasks.Scripts;
 
@@ -27,6 +28,15 @@ public partial class TaskManager : Node
 	/// </summary>
 	private Dictionary<(Guid DefinitionId, DateTime Date), TaskInstanceState> _instanceStates = new();
 
+	public bool IsTaskCompleted(Guid definitionId, DateTime date)
+	{
+		var key = (definitionId, date.Date);
+		if (_instanceStates.TryGetValue((key), out TaskInstanceState value))
+		{
+			return value.IsCompleted;
+		}
+		return false;
+	}
 	/// <summary>
 	/// Creates a task definition and emits TasksUpdated.
 	/// </summary>
@@ -52,6 +62,45 @@ public partial class TaskManager : Node
 		
 		EmitSignal(SignalName.TasksUpdated);
 	}
+	public bool MetadataDiffers(
+		Guid taskId,
+		string title,
+		string description,
+		string icon,
+		int reward,
+		TimeSpan duration)
+	{
+		if (!_definitions.TryGetValue(taskId, out TaskDefinition? task))
+		{
+			return false;
+		}
+
+		return task.Title != title ||
+			task.Description != description ||
+			task.Icon != icon ||
+			task.Reward != reward ||
+			task.Duration != duration;
+
+	}
+	private static bool RuleDiffers(
+		RecurrenceRule? existing,
+		RecurrencePattern pattern,
+		IReadOnlyList<TimeSpan> times,
+		DateTime startDate,
+		DateTime? endDate,
+		IReadOnlyList<DayOfWeek> weekdays)
+	{
+		if (existing == null)
+		{
+			return true;
+		}
+
+		return existing.Pattern != pattern ||
+			   existing.StartDate != startDate ||
+			   existing.EndDate != endDate ||
+			   !(existing.Times ?? []).SequenceEqual(times) ||
+			   !(existing.AllowedDays ?? []).SequenceEqual(weekdays);
+	}
 	//cases:
 	//unscheduled task is being scheduled.
 	//scheduled task is changed but not its scheduling data
@@ -61,10 +110,13 @@ public partial class TaskManager : Node
 		RecurrencePattern? pattern = null, DateTime? startDate = null, DateTime? endDate = null, 
 		List<DayOfWeek>? weekdays = null)
 	{
-		TaskDefinition curTask =  _definitions[taskId];
-		
+		if (!_definitions.TryGetValue(taskId, out TaskDefinition? curTask))
+		{
+			return;
+		}
+		bool hasScheduleData = pattern != null || times != null || startDate != null || endDate != null || weekdays != null;
 		//If the scheduling data would change, replace the TaskDefinition
-		if (pattern != null || times != null || startDate != null || endDate != null || weekdays != null)
+		if (hasScheduleData? RuleDiffers(curTask.Rule, pattern ?? curTask.Rule?.Pattern ?? RecurrencePattern.None, times, startDate ?? curTask.Rule?.StartDate ?? DateTime.Today, endDate, weekdays) : curTask.Rule != null)
 		{
 			TaskDefinition newTask = new TaskDefinition
 			{
@@ -75,30 +127,25 @@ public partial class TaskManager : Node
 				Duration = duration ?? curTask.Duration,
 				IsScheduled = true,
 				Rule = new RecurrenceRule()
+				{
+					Pattern = pattern ?? curTask.Rule?.Pattern ?? RecurrencePattern.None,
+					Times = times ?? curTask.Rule?.Times ?? [],
+					StartDate = startDate ?? DateTime.Now, //potentially problematic. startDate ideally is passed from GUI using date of task being altered
+					EndDate = endDate ?? curTask.Rule?.EndDate,
+					AllowedDays = weekdays ?? curTask.Rule?.AllowedDays ?? []
+				}
 			};
-
 			if (curTask.Rule == null)
-			{//This segment of code should only be reached when startDate has a value. It's an optional parameter in case we do not change the scheduling
-				newTask.Rule.Pattern = pattern ?? RecurrencePattern.None;
-				newTask.Rule.Times = times ?? [];
-				newTask.Rule.StartDate = startDate ?? DateTime.Now; //potentially problematic. startDate ideally is passed from GUI using date of task being altered
-				newTask.Rule.EndDate = endDate ?? null;
-				newTask.Rule.AllowedDays = weekdays ?? [];
-			}
-			else if (curTask.Rule != null)
 			{
-				newTask.Rule.Pattern = pattern ?? curTask.Rule.Pattern;
-				newTask.Rule.Times = times ?? curTask.Rule.Times;
-				newTask.Rule.StartDate = startDate ?? DateTime.Now; //also potentially problematic, same reason as other comment.
-				newTask.Rule.EndDate = endDate ?? curTask.Rule.EndDate;
-				newTask.Rule.AllowedDays = weekdays ?? curTask.Rule.AllowedDays;
-				
-				var cutOffset = startDate ?? DateTime.Now;
-				curTask.Rule.EndDate = cutOffset.Subtract(TimeSpan.FromDays(1)); //Set original task's end before new start
+				DeleteTask(curTask.Id);
+			}
+			else
+			{
+				DiscontinueTask(curTask.Id);
 			}
 			_definitions.Add(newTask.Id, newTask);
 		}
-		else
+		else if (MetadataDiffers(taskId, title ?? curTask.Title, description ?? curTask.Description, icon ?? curTask.Icon, reward ?? curTask.Reward, duration ?? curTask.Duration))
 		{
 			curTask.Title = title ?? curTask.Title;
 			curTask.Description = description ?? curTask.Description;
@@ -189,6 +236,11 @@ public partial class TaskManager : Node
 			_instanceStates[key] = value;
 		}
 
+		if (value.IsCompleted)
+		{
+			return;
+		}
+
 		value.IsCompleted = !(value.IsCompleted);
 		
 		// Need async database state changing to happen here
@@ -196,6 +248,35 @@ public partial class TaskManager : Node
 		EmitSignal(SignalName.TasksUpdated);
 	}
 	
+	/// <summary>
+	/// Inverse of SetTaskCompleted: marks the given task instance as incomplete and removes
+	/// the entry if completion was its only non-default state.
+	/// </summary>
+	public void SetTaskIncomplete(Guid definitionId, DateTime date)
+	{
+		var key = (definitionId, date.Date);
+		if (!_instanceStates.TryGetValue(key, out TaskInstanceState value))
+		{
+			return;
+		}
+
+		if (!value.IsCompleted)
+		{
+			return;
+		}
+
+		value.IsCompleted = !value.IsCompleted;
+
+		if (!value.HasNonDefaultState())
+		{
+			_instanceStates.Remove(key);
+		}
+
+		// Need async database state changing to happen here
+
+		EmitSignal(SignalName.TasksUpdated);
+	}
+
 	/// <summary>
 	///Dynamically generates tasks
 	/// </summary> 
@@ -253,19 +334,28 @@ public partial class TaskManager : Node
 			IsCompleted = completed,
 			IsRescheduled = isRescheduled,
 			Description = def.Description,
-			Duration = def.Duration
+			Duration = def.Duration,
+			Pattern = def.Rule?.Pattern ?? null,
+			Reward = def.Reward
 		};
 	}
 
-	
+	public IReadOnlyDictionary<Guid, TaskDefinition> GetAllDefinitions()
+	{
+		return _definitions;
+	}
 }
 /// <summary>
 /// Contains altered state data of an instance of a task. Subject to expansion.
 ///Any new data added here MUST be retrieved in TaskManager.CreateViewModel() when returning a new TaskInstanceViewModel
 /// </summary>
-public partial class TaskInstanceState
+public class TaskInstanceState
 {
 	public bool IsCompleted { get; set; }
+	public bool HasNonDefaultState() // Here so once there are more values to change for instance 
+	{
+		return true;
+	}
 }
 /// <summary>
 /// View model generated dynamically by TaskManager for user view. Necessary to avoid storing generated virtual tasks.
@@ -279,4 +369,6 @@ public class TaskInstanceViewModel
 	public bool IsRescheduled { get; set; }
 	public String? Description { get; set; }
 	public TimeSpan Duration { get; set; }
+	public RecurrencePattern? Pattern { get; set; }
+	public int Reward { set; get; }
 }

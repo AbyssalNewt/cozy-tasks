@@ -8,6 +8,8 @@ public partial class FurnitureCatalogUI : Control
 
 	[Export] 
 	public TabContainer MainTabContainer { get; set; }
+	[Export] 
+	public TextureButton CloseButton { get; set; }
 
 	[Signal]
 	public delegate void FurnitureSelectedEventHandler(string furnitureId);
@@ -22,7 +24,8 @@ public partial class FurnitureCatalogUI : Control
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		SizeFlagsVertical = SizeFlags.ExpandFill;
 		SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		
+		CloseButton.Pressed += OnClosePressed;
+
 		PopulateCatalogUI();
 	}
 
@@ -131,4 +134,10 @@ public partial class FurnitureCatalogUI : Control
 		GD.Print(Catalog.GetInteraction(id));
 		EmitSignal(SignalName.FurnitureSelected, id);
 	}
+	private void OnClosePressed()
+	{
+		Visible = false;
+		MouseFilter = MouseFilterEnum.Ignore;
+	}
+
 }

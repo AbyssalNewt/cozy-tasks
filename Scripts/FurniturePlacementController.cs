@@ -3,14 +3,14 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
+namespace Cozytasks.Scripts;
 public partial class FurniturePlacementController : Node2D
 {
 	[Export] public FurnitureCatalog Catalog;
 	[Export] public PlacementManager Placement;
 	[Export] public Node2D FurnitureContainer;
 	[Export] public PackedScene FurnitureScene;
-
+	[Export] public UI UiController;
 	private readonly List<Furniture> placedFurniture = new();
 
 	private List<string> furnitureIds = new();
@@ -27,7 +27,7 @@ public partial class FurniturePlacementController : Node2D
 		furnitureIds = Catalog.Furniture.Keys
 			.OrderBy(id => id)
 			.ToList();
-
+		UiController.FurnitureSelected += BeginPlacement;
 		GD.Print($"Available furniture: {furnitureIds.Count}");
 		GD.Print("F: select furniture | N: next | Left click: place/move | Right click: cancel");
 	}
@@ -40,7 +40,7 @@ public partial class FurniturePlacementController : Node2D
 		Vector2 mousePosition = Placement.Floor.ToLocal(GetGlobalMousePosition());
 		Vector2I cell = Placement.GetGridPosition(mousePosition);
 
-		preview.OriginCell = cell;
+		preview.OriginCell = new(cell.X-1, cell.Y-1);
 		preview.GlobalPosition = Placement.GetWorldPosition(cell);
 
 		bool valid = Placement.CanPlace(
@@ -90,7 +90,43 @@ public partial class FurniturePlacementController : Node2D
 				CancelPlacement();
 		}
 	}
+	private void OnCatalogFurnitureSelected(string id)
+	{
+		int idx = furnitureIds.IndexOf(id);
+		if (idx >= 0)
+		{
+			selectedIndex = idx;
+		}
 
+		BeginPlacement(id);
+	}
+
+	public void BeginPlacement(string id)
+	{
+		if (string.IsNullOrEmpty(id))
+			return;
+
+		CancelPlacement();
+
+		Texture2D texture = Catalog.GetFurnitureTexture(id);
+		Interaction interaction = Catalog.GetInteraction(id);
+
+		if (texture == null)
+		{
+			GD.PrintErr($"Could not load furniture: {id}");
+			return;
+		}
+
+		preview = FurnitureScene.Instantiate<Furniture>();
+		FurnitureContainer.AddChild(preview);
+
+		Vector2I tileSize = Placement.Floor.TileSet.TileSize;
+
+		preview.Setup(id, texture, tileSize, interaction);
+		preview.SetPreview(false);
+
+		GD.Print($"Selected: {id}");
+	}
 	private void StartNewFurniture(int direction)
 	{
 		if (furnitureIds.Count == 0)
@@ -113,25 +149,7 @@ public partial class FurniturePlacementController : Node2D
 				% furnitureIds.Count;
 		}
 
-		string id = furnitureIds[selectedIndex];
-		Texture2D texture = Catalog.GetFurnitureTexture(id);
-		Interaction interaction = Catalog.GetInteraction(id);
-
-		if (texture == null)
-		{
-			GD.PrintErr($"Could not load furniture: {id}");
-			return;
-		}
-
-		preview = FurnitureScene.Instantiate<Furniture>();
-		FurnitureContainer.AddChild(preview);
-
-		Vector2I tileSize = Placement.Floor.TileSet.TileSize;
-
-		preview.Setup(id, texture, tileSize / 3, interaction);
-		preview.SetPreview(false);
-
-		GD.Print($"Selected: {id}");
+		BeginPlacement(furnitureIds[selectedIndex]);
 	}
 
 	private Vector2 GetCellCorner(Vector2I cell)
@@ -152,6 +170,8 @@ public partial class FurniturePlacementController : Node2D
 		if (preview == null)
 			return;
 
+		GD.Print(preview.OriginCell);
+		GD.Print(preview.PlacementSize);
 		if (!Placement.CanPlace(
 			preview.OriginCell,
 			preview.PlacementSize))
@@ -228,5 +248,9 @@ public partial class FurniturePlacementController : Node2D
 
 		preview = null;
 		movingExisting = false;
+	}
+	public override void _ExitTree()
+	{
+		UiController.FurnitureSelected -= BeginPlacement;
 	}
 }

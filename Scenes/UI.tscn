@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://ue2hj68gl55q"]
+
+[ext_resource type="Script" uid="uid://cotcty4xuyfdn" path="res://Scripts/UI.cs" id="1_dewlx"]
+[ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="2_hfhsn"]
+[ext_resource type="PackedScene" uid="uid://dndi5a8x26v5v" path="res://Scenes/TaskList.tscn" id="3_qwshj"]
+[ext_resource type="PackedScene" uid="uid://c4387y27fdjln" path="res://Scenes/FurnitureCatalog.tscn" id="4_hfhsn"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0c3o"]
+atlas = ExtResource("2_hfhsn")
+region = Rect2(2064, 813, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yiifr"]
+atlas = ExtResource("2_hfhsn")
+region = Rect2(2160, 816, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1d2b"]
+atlas = ExtResource("2_hfhsn")
+region = Rect2(2064, 429, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdhae"]
+atlas = ExtResource("2_hfhsn")
+region = Rect2(2160, 432, 48, 48)
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=122410707 node_paths=PackedStringArray("_openTasksButton", "_taskDrawer", "_openFurnitureButton", "_furnitureDrawer")]
+script = ExtResource("1_dewlx")
+_openTasksButton = NodePath("Control/VBoxContainer/Tasks")
+_taskDrawer = NodePath("Control/TaskDrawer")
+_openFurnitureButton = NodePath("Control/VBoxContainer/Furniture")
+_furnitureDrawer = NodePath("Control/Control")
+
+[node name="Control" type="Control" parent="." unique_id=201673364]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control" unique_id=1365873301]
+layout_mode = 0
+offset_right = 48.0
+offset_bottom = 106.0
+
+[node name="Furniture" type="TextureButton" parent="Control/VBoxContainer" unique_id=2047246916]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_y0c3o")
+texture_pressed = SubResource("AtlasTexture_yiifr")
+
+[node name="Tasks" type="TextureButton" parent="Control/VBoxContainer" unique_id=1430311864]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_g1d2b")
+texture_pressed = SubResource("AtlasTexture_hdhae")
+
+[node name="TaskDrawer" parent="Control" unique_id=1605780350 instance=ExtResource("3_qwshj")]
+visible = false
+layout_mode = 1
+anchors_preset = 9
+anchor_right = 0.0
+grow_horizontal = 1
+
+[node name="Control" parent="Control" unique_id=1330224265 instance=ExtResource("4_hfhsn")]
+visible = false
+layout_mode = 0
