@@ -32,6 +32,8 @@ public partial class TaskRow : PanelContainer
 
 		string scheduleType = definition.Rule != null? $"Scheduled ({definition.Rule.Pattern})" : "Unscheduled Task";
 		_detailsLabel.Text = $"{scheduleType} | Duration: {definition.Duration.TotalMinutes}m | Reward: {definition.Reward}";
+
+		_completedCheckBox.SetPressedNoSignal(TaskManager.Instance.IsTaskCompleted(_definitionId, _scheduledDateTime));
 	}
 	public void Setup(TaskInstanceViewModel viewModel)
 	{
@@ -51,7 +53,15 @@ public partial class TaskRow : PanelContainer
 
 	private void OnCheckBoxToggled(bool toggledOn)
 	{
-		TaskManager.Instance.SetTaskCompleted(_definitionId, _scheduledDateTime);
+		GD.Print("Button toggled "+ toggledOn);
+		if (toggledOn)
+		{
+			TaskManager.Instance.SetTaskCompleted(_definitionId, _scheduledDateTime);
+		}
+		else
+		{
+			TaskManager.Instance.SetTaskIncomplete(_definitionId, _scheduledDateTime);
+		}
 	}
 	private void OnEditPressed()
 	{

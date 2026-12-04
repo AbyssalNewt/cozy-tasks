@@ -19,8 +19,18 @@ public partial class TaskEdit : PanelContainer
 	[Export] private TextureButton _saveButton = null!;
 
 	private List<TimeRow> _timeRows = new();
-	private TaskDefinition _definition;
+	private TaskDefinition _definition = null;
 	private DateTime _scheduledDateTime;
+	private static readonly DayOfWeek[] PickerDays =
+	[
+		DayOfWeek.Sunday,
+		DayOfWeek.Monday,
+		DayOfWeek.Tuesday,
+		DayOfWeek.Wednesday,
+		DayOfWeek.Thursday,
+		DayOfWeek.Friday,
+		DayOfWeek.Saturday
+	];
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -41,26 +51,74 @@ public partial class TaskEdit : PanelContainer
 	public void Setup(TaskDefinition def)
 	{
 		ClearForm();
-		_titleLineEdit.Text = def.Title;
-		_descTextEdit.Text = def.Description;
-		if (TaskManager.Instance.GetAllDefinitions()[def.Id].Rule != null)
+		if (def != null)
 		{
-			foreach (TimeSpan time in TaskManager.Instance.GetAllDefinitions()[def.Id].Rule.Times)
+			_titleLineEdit.Text = def.Title;
+			_descTextEdit.Text = def.Description;
+			if (TaskManager.Instance.GetAllDefinitions()[def.Id].Rule != null)
 			{
-				AddTimeRow(time);
+				foreach (TimeSpan time in TaskManager.Instance.GetAllDefinitions()[def.Id].Rule.Times)
+				{
+					AddTimeRow(time);
+				}
+				SetSelectedWeekdays(def.Rule.AllowedDays);
+				int pattern = (int)def.Rule.Pattern;
+				_patternOptionButton.Select(_patternOptionButton.GetItemIndex(pattern));
+				TogglePatternConfigs(pattern);
 			}
-			int pattern = (int)def.Rule.Pattern;
-			_patternOptionButton.Select(_patternOptionButton.GetItemIndex(pattern));
-			TogglePatternConfigs(pattern);
+			else
+			{
+				_patternOptionButton.Select(_patternOptionButton.GetItemIndex(4));
+				TogglePatternConfigs(4);
+			}
+			_durationRow.Setup(def.Duration);
+			_definition = def;
+			GD.Print($"Successfully loaded task: {def.Title}");
 		}
-		else
+	}
+	private BaseButton[] GetDayButtons()
+	{
+		if (_weeklyDayPickerContainer == null)
 		{
-			_patternOptionButton.Select(_patternOptionButton.GetItemIndex(4));
-			TogglePatternConfigs(4);
+			return [];
 		}
-		_durationRow.Setup(def.Duration);
-		_definition = def;
-		GD.Print($"Successfully loaded task: {def.Title}");
+
+		List<BaseButton> buttons = new();
+		foreach (Node child in _weeklyDayPickerContainer.GetChildren())
+		{
+			if (child is BaseButton button)
+			{
+				buttons.Add(button);
+			}
+		}
+		return [.. buttons];
+	}
+
+	private void SetSelectedWeekdays(IEnumerable<DayOfWeek>? days)
+	{
+		HashSet<DayOfWeek> selected = days != null ? [.. days] : [];
+		BaseButton[] buttons = GetDayButtons();
+
+		for (int i = 0; i < buttons.Length && i < PickerDays.Length; i++)
+		{
+			buttons[i].SetPressedNoSignal(selected.Contains(PickerDays[i]));
+		}
+	}
+
+	private List<DayOfWeek> GetSelectedWeekdays()
+	{
+		List<DayOfWeek> result = new();
+		BaseButton[] buttons = GetDayButtons();
+
+		for (int i = 0; i < buttons.Length && i < PickerDays.Length; i++)
+		{
+			if (buttons[i].ButtonPressed)
+			{
+				result.Add(PickerDays[i]);
+			}
+		}
+
+		return result;
 	}
 	private void OnAddTimePressed()
 	{
@@ -95,36 +153,6 @@ public partial class TaskEdit : PanelContainer
 	}
 	private void OnDeletePressed()
 	{
-		if (_definition != null)
-		{
-			if (_definition.Rule == null)
-			{
-				TaskManager.Instance.DeleteTask(_definition.Id);
-			}
-			else
-			{
-				var dialog = _scopeDialogScene.Instantiate<TaskScopeDialog>();
-				GetTree().Root.AddChild(dialog);
-				
-				dialog.ScopeSelected += (scope) =>
-				{
-					switch (scope)
-					{
-						case TaskEditScope.This:
-							TaskManager.Instance.CancelTaskInstance(_definition.Id, _scheduledDateTime);
-							break;
-
-						case TaskEditScope.ThisAndFuture:
-							TaskManager.Instance.DiscontinueTask(_definition.Id, _scheduledDateTime);
-							break;
-
-						case TaskEditScope.All:
-							TaskManager.Instance.DeleteTask(_definition.Id);
-							break;
-					}
-				};
-			}
-		}
 		ClearForm();
 		CloseForm();
 	}
@@ -156,10 +184,10 @@ public partial class TaskEdit : PanelContainer
 				icon: "default_icon",
 				times: times,
 				duration: duration,
-				isScheduled: true,
+				isScheduled: _patternOptionButton.GetSelectedId() == 4,
 				pattern: pattern,
 				startDate: DateTime.Today,
-				weekdays: [DateTime.Today.DayOfWeek]
+				weekdays: GetSelectedWeekdays()
 			);
 		}
 		else
@@ -169,11 +197,11 @@ public partial class TaskEdit : PanelContainer
 				title: title,
 				description: description,
 				icon: "default_icon",
-				times: times,
+				times: _patternOptionButton.GetSelectedId() == 4? null : times,
 				duration: duration,
-				pattern: pattern,
-				startDate: DateTime.Today,
-				weekdays: [DateTime.Today.DayOfWeek]
+				pattern: _patternOptionButton.GetSelectedId() == 4? null : pattern,
+				startDate: _patternOptionButton.GetSelectedId() == 4? null : DateTime.Today,
+				weekdays: _patternOptionButton.GetSelectedId() == 4? null : GetSelectedWeekdays()
 			);
 		}
 		
@@ -187,8 +215,10 @@ public partial class TaskEdit : PanelContainer
 		_titleLineEdit.Clear();
 		_descTextEdit.Text = string.Empty;
 		_durationRow.Setup(new());
-		_patternOptionButton.Select(0);
-			
+		_patternOptionButton.Select(_patternOptionButton.GetItemIndex(4));
+		TogglePatternConfigs(4);
+		SetSelectedWeekdays(null);
+
 		foreach (var row in _timeRows)
 		{
 			row.QueueFree();

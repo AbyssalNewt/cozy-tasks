@@ -9,6 +9,7 @@ public partial class TaskListView : Control
 	// Drag your VBoxContainer node here in the Godot Inspector
 	[Export] private VBoxContainer _listContainer = null!;
 	[Export] private TaskEdit _taskEditPanel = null!;
+	[Export] private TextureButton _addTaskButton = null!;
 
 	private DateTime _selectedDate = DateTime.Today;
 
@@ -21,6 +22,7 @@ public partial class TaskListView : Control
 			TaskManager.Instance.TasksUpdated += RefreshList;
 		}
 		_taskEditPanel.Visible = false;
+		_addTaskButton.Pressed += OnAddTaskPressed;
 		RefreshList();
 	}
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -32,37 +34,59 @@ public partial class TaskListView : Control
 		_selectedDate = date.Date;
 		RefreshList();
 	}
-
-	public void RefreshList()
+	private void AddCategorySection(string headingText, System.Collections.Generic.IEnumerable<TaskDefinition> items)
 	{
-		foreach (Node child in _listContainer.GetChildren())
+		var list = items.ToList();
+		if (list.Count == 0) return;
+
+		Label header = new Label
 		{
-			child.QueueFree();
-		}
+			Text = headingText
+		};
+		_listContainer.AddChild(header);
 
-		if (TaskManager.Instance == null) return;
-
-		var definitions = TaskManager.Instance.GetAllDefinitions();
-
-		foreach (var kvp in definitions)
+		foreach (var def in list)
 		{
-			var def = kvp.Value;
 			GD.Print($"Instantiating row for task definition: {def.Title}");
-			
 			TaskRow row = _taskRowScene.Instantiate<TaskRow>();
 			_listContainer.AddChild(row);
 			row.Setup(def);
 			row.EditRequested += OnRowEditRequested;
 		}
 	}
+	public void RefreshList()
+	{
+		foreach (Node child in _listContainer.GetChildren())
+		{
+			if (child == _addTaskButton)
+			{
+				continue;
+			}
+			child.QueueFree();
+		}
+
+		if (TaskManager.Instance == null) return;
+
+		var definitions = TaskManager.Instance.GetAllDefinitions().Values.ToList();
+
+		AddCategorySection("Unscheduled", definitions.Where(d => d.Rule == null).ToList());
+		AddCategorySection("Scheduled (Active)", definitions.Where(d => d.Rule != null && (!d.Rule.EndDate.HasValue || d.Rule.EndDate.Value > DateTime.Now)).ToList());
+		AddCategorySection("Scheduled (Ended)", definitions.Where(d => d.Rule != null && d.Rule.EndDate.HasValue && d.Rule.EndDate.Value <= DateTime.Now).ToList());
+	}
 	private void OnRowEditRequested(String idString)
 	{
-			GD.Print("Opening Edit Panel");
+		GD.Print("Opening Edit Panel");
 		if (Guid.TryParse(idString, out Guid definitionId))
 		{
 			_taskEditPanel.Visible = true;
 			_taskEditPanel.Setup(TaskManager.Instance.GetAllDefinitions()[definitionId]);
 		}
+	}
+	private void OnAddTaskPressed()
+	{
+		GD.Print("Opening Task Edit Panel for new task");
+		_taskEditPanel.Visible = true;
+		_taskEditPanel.Setup(null); // Or _taskEditPanel.Clear() / ResetForNewTask() depending on your TaskEdit API
 	}
 	public override void _ExitTree()
 	{
@@ -70,5 +94,6 @@ public partial class TaskListView : Control
 		{
 			TaskManager.Instance.TasksUpdated -= RefreshList;
 		}
+		_addTaskButton.Pressed -= OnAddTaskPressed;
 	}
 }
