@@ -4,16 +4,18 @@ namespace Cozytasks.Scripts;
 public partial class UI : CanvasLayer
 {
 	[Export] private BaseButton _openTasksButton = null!;
-	[Export] private TaskListController _taskDrawer = null!;
+	[Export] private Control _taskDrawer = null!;
 	[Export] private BaseButton _openFurnitureButton = null!;
 	[Export] private FurnitureCatalogUI _furnitureDrawer = null!;
+	[Export] private BaseButton _openCalendarButton = null!;
+	[Export] private CalendarViewController _calendarDrawer = null!;
 	[Signal] public delegate void FurnitureSelectedEventHandler(string id);
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		_taskDrawer.Visible = false;
 		_openTasksButton.Pressed += OnTasksPressed;
 		_openFurnitureButton.Pressed += OnFurniturePressed;
+		_openCalendarButton.Pressed += OnCalendarPressed;
 		_furnitureDrawer.FurnitureSelected += OnFurnitureSelected;
 	}
 
@@ -36,10 +38,15 @@ public partial class UI : CanvasLayer
 	{
 		SetPanelOpen(_furnitureDrawer, !_furnitureDrawer.Visible);
 	}
+	private void OnCalendarPressed()
+	{
+		SetPanelOpen(_calendarDrawer, !_calendarDrawer.Visible);
+	}
 	private void OnFurnitureSelected(string id)
 	{
 		EmitSignal(SignalName.FurnitureSelected, id);
 	}
+	
 	public override void _ExitTree()
 	{
 		_openTasksButton.Pressed -= OnTasksPressed;

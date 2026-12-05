@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://ue2hj68gl55q"]
 
 [ext_resource type="Script" uid="uid://cotcty4xuyfdn" path="res://Scripts/UI.cs" id="1_dewlx"]
+[ext_resource type="Script" uid="uid://dcuvc30h1xs07" path="res://Scripts/TaskListController.cs" id="2_48q88"]
 [ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="2_hfhsn"]
 [ext_resource type="PackedScene" uid="uid://dndi5a8x26v5v" path="res://Scenes/TaskList.tscn" id="3_qwshj"]
 [ext_resource type="PackedScene" uid="uid://c4387y27fdjln" path="res://Scenes/FurnitureCatalog.tscn" id="4_hfhsn"]
+[ext_resource type="PackedScene" uid="uid://bob4igml4h04p" path="res://CalendarView.tscn" id="6_xjg7p"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_y0c3o"]
 atlas = ExtResource("2_hfhsn")
@@ -21,12 +23,22 @@ region = Rect2(2064, 429, 48, 51)
 atlas = ExtResource("2_hfhsn")
 region = Rect2(2160, 432, 48, 48)
 
-[node name="CanvasLayer" type="CanvasLayer" unique_id=122410707 node_paths=PackedStringArray("_openTasksButton", "_taskDrawer", "_openFurnitureButton", "_furnitureDrawer")]
+[sub_resource type="AtlasTexture" id="AtlasTexture_c21wu"]
+atlas = ExtResource("2_hfhsn")
+region = Rect2(1920, 45, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eipgp"]
+atlas = ExtResource("2_hfhsn")
+region = Rect2(2016, 48, 48, 48)
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=122410707 node_paths=PackedStringArray("_openTasksButton", "_taskDrawer", "_openFurnitureButton", "_furnitureDrawer", "_openCalendarButton", "_calendarDrawer")]
 script = ExtResource("1_dewlx")
 _openTasksButton = NodePath("Control/VBoxContainer/Tasks")
-_taskDrawer = NodePath("Control/TaskDrawer")
+_taskDrawer = NodePath("Control/List")
 _openFurnitureButton = NodePath("Control/VBoxContainer/Furniture")
-_furnitureDrawer = NodePath("Control/Control")
+_furnitureDrawer = NodePath("Control/Catalog")
+_openCalendarButton = NodePath("Control/VBoxContainer/Schedule")
+_calendarDrawer = NodePath("Control/Calendar")
 
 [node name="Control" type="Control" parent="." unique_id=201673364]
 layout_mode = 3
@@ -36,6 +48,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("2_48q88")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Control" unique_id=1365873301]
 layout_mode = 0
@@ -52,13 +65,22 @@ layout_mode = 2
 texture_normal = SubResource("AtlasTexture_g1d2b")
 texture_pressed = SubResource("AtlasTexture_hdhae")
 
-[node name="TaskDrawer" parent="Control" unique_id=1605780350 instance=ExtResource("3_qwshj")]
+[node name="Schedule" type="TextureButton" parent="Control/VBoxContainer" unique_id=167775751]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_c21wu")
+texture_pressed = SubResource("AtlasTexture_eipgp")
+
+[node name="List" parent="Control" unique_id=1605780350 instance=ExtResource("3_qwshj")]
 visible = false
 layout_mode = 1
 anchors_preset = 9
 anchor_right = 0.0
 grow_horizontal = 1
 
-[node name="Control" parent="Control" unique_id=1330224265 instance=ExtResource("4_hfhsn")]
+[node name="Catalog" parent="Control" unique_id=1330224265 instance=ExtResource("4_hfhsn")]
 visible = false
 layout_mode = 0
+
+[node name="Calendar" parent="Control" unique_id=1722837632 instance=ExtResource("6_xjg7p")]
+visible = false
+layout_mode = 1

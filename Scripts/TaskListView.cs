@@ -91,14 +91,12 @@ public partial class TaskListView : Control
 		GD.Print("Opening Edit Panel");
 		if (Guid.TryParse(idString, out Guid definitionId))
 		{
-			_taskEditPanel.Visible = true;
 			_taskEditPanel.Setup(TaskManager.Instance.GetAllDefinitions()[definitionId]);
 		}
 	}
 	private void OnAddTaskPressed()
 	{
 		GD.Print("Opening Task Edit Panel for new task");
-		_taskEditPanel.Visible = true;
 		_taskEditPanel.Setup(null);
 	}
 	private void OnBackPressed()

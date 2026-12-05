@@ -20,6 +20,7 @@ public partial class TaskEdit : PanelContainer
 
 	private List<TimeRow> _timeRows = new();
 	private TaskDefinition _definition = null;
+	private TaskInstanceViewModel _viewModel = null;
 	private DateTime _scheduledDateTime;
 	private static readonly DayOfWeek[] PickerDays =
 	[
@@ -75,6 +76,26 @@ public partial class TaskEdit : PanelContainer
 			_definition = def;
 			GD.Print($"Successfully loaded task: {def.Title}");
 		}
+		Visible = true;
+	}
+	public void SetupInstance(TaskInstanceViewModel vm)
+	{
+		if (TaskManager.Instance != null &&
+			TaskManager.Instance.GetAllDefinitions().TryGetValue(vm.DefinitionId, out var def))
+		{
+			Setup(def);
+			return;
+		}
+
+		// Definition is missing/null: edit/delete via instance + scope dialog
+		ClearForm();
+		_scheduledDateTime = vm.ScheduledDateTime;
+		_definition = null;
+
+		_titleLineEdit.Text = vm.Title;
+		_descTextEdit.Text = vm.Description ?? string.Empty;
+		_durationRow.Setup(vm.Duration);
+		AddTimeRow(vm.ScheduledDateTime.TimeOfDay);
 	}
 	private BaseButton[] GetDayButtons()
 	{
@@ -153,9 +174,41 @@ public partial class TaskEdit : PanelContainer
 	}
 	private void OnDeletePressed()
 	{
-		ClearForm();
-		CloseForm();
+		if (_definition != null)
+		{
+			ClearForm();
+			CloseForm();
+			return;
+		}
+		if (_viewModel != null)
+		{
+
+			var dialog = _scopeDialogScene.Instantiate<TaskScopeDialog>();
+			GetTree().Root.AddChild(dialog);
+
+			dialog.ScopeSelected += (scope) =>
+			{
+				switch (scope)
+				{
+					case TaskEditScope.This:
+						TaskManager.Instance.CancelTaskInstance(_viewModel.DefinitionId, _viewModel.ScheduledDateTime);
+						break;
+
+					case TaskEditScope.ThisAndFuture:
+						TaskManager.Instance.DiscontinueTask(_viewModel.DefinitionId, _viewModel.ScheduledDateTime);
+						break;
+
+					case TaskEditScope.All:
+						TaskManager.Instance.DeleteTask(_viewModel.DefinitionId);
+						break;
+				}
+
+				ClearForm();
+				CloseForm();
+			};
+		}
 	}
+
 	private void OnSavePressed()
 	{
 		string title = _titleLineEdit.Text.Trim();

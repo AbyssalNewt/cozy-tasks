@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://cj78yyv7qpf01" path="res://Scripts/TaskListView.cs" id="1_qqfr0"]
 [ext_resource type="PackedScene" uid="uid://dpe5h2yapp5po" path="res://Scenes/TaskRow.tscn" id="2_vmo41"]
-[ext_resource type="Script" uid="uid://dcuvc30h1xs07" path="res://Scripts/TaskListController.cs" id="3_14whs"]
 [ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="4_teeei"]
 [ext_resource type="PackedScene" uid="uid://dp2d5bfljdqki" path="res://Scenes/TaskEdit.tscn" id="4_y6mpm"]
 
@@ -28,7 +27,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("3_14whs")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=440341045 node_paths=PackedStringArray("_listContainer", "_taskEditPanel", "_addTaskButton", "_backButton")]
 layout_mode = 2
