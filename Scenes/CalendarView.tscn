@@ -1,0 +1,128 @@
+[gd_scene format=3 uid="uid://53kcv11s3rp5"]
+
+[ext_resource type="Script" uid="uid://b8fa3xvldocqa" path="res://Scripts/CalendarViewController.cs" id="1_lp67k"]
+[ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="2_frb3x"]
+[ext_resource type="PackedScene" uid="uid://dpe5h2yapp5po" path="res://Scenes/TaskRow.tscn" id="2_ttsgu"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c21wu"]
+atlas = ExtResource("2_frb3x")
+region = Rect2(1776, 141, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eipgp"]
+atlas = ExtResource("2_frb3x")
+region = Rect2(1872, 144, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g1d2b"]
+atlas = ExtResource("2_frb3x")
+region = Rect2(1776, 621, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hdhae"]
+atlas = ExtResource("2_frb3x")
+region = Rect2(1872, 624, 48, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y0c3o"]
+atlas = ExtResource("2_frb3x")
+region = Rect2(1632, 621, 48, 51)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yiifr"]
+atlas = ExtResource("2_frb3x")
+region = Rect2(1728, 624, 48, 48)
+
+[node name="Control" type="Control" unique_id=1722837632 node_paths=PackedStringArray("_closeButton", "_prevButton", "_periodLabel", "_todayButton", "_nextButton", "_viewModeOption", "_dayViewRoot", "_weekViewRoot", "_monthViewRoot", "_dayList", "_weekColumnsContainer", "_monthGrid")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lp67k")
+_closeButton = NodePath("MarginContainer/VBoxContainer/HBoxContainer/close")
+_prevButton = NodePath("MarginContainer/VBoxContainer/HBoxContainer/prev")
+_periodLabel = NodePath("MarginContainer/VBoxContainer/HBoxContainer/LineEdit")
+_todayButton = NodePath("MarginContainer/VBoxContainer/HBoxContainer/today")
+_nextButton = NodePath("MarginContainer/VBoxContainer/HBoxContainer/next")
+_viewModeOption = NodePath("MarginContainer/VBoxContainer/HBoxContainer/OptionButton")
+_dayViewRoot = NodePath("MarginContainer/VBoxContainer/PanelContainer/ScrollContainer")
+_weekViewRoot = NodePath("MarginContainer/VBoxContainer/PanelContainer/ScrollContainer2")
+_monthViewRoot = NodePath("MarginContainer/VBoxContainer/PanelContainer/GridContainer")
+_dayList = NodePath("MarginContainer/VBoxContainer/PanelContainer/ScrollContainer/day")
+_weekColumnsContainer = NodePath("MarginContainer/VBoxContainer/PanelContainer/ScrollContainer2/HBoxContainer")
+_monthGrid = NodePath("MarginContainer/VBoxContainer/PanelContainer/GridContainer")
+_taskRowScene = ExtResource("2_ttsgu")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=2042839043]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1832371190]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=652522997]
+layout_mode = 2
+
+[node name="close" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=2096512153]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_c21wu")
+texture_pressed = SubResource("AtlasTexture_eipgp")
+
+[node name="prev" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=583400911]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_g1d2b")
+texture_pressed = SubResource("AtlasTexture_hdhae")
+
+[node name="today" type="Button" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1094334974]
+layout_mode = 2
+text = "today"
+
+[node name="next" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1391266345]
+layout_mode = 2
+texture_normal = SubResource("AtlasTexture_y0c3o")
+texture_pressed = SubResource("AtlasTexture_yiifr")
+
+[node name="OptionButton" type="OptionButton" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=230347531]
+layout_mode = 2
+selected = 0
+allow_reselect = true
+item_count = 3
+popup/item_0/text = "Day View"
+popup/item_0/id = 0
+popup/item_1/text = "Week View"
+popup/item_1/id = 1
+popup/item_2/text = "Month View"
+popup/item_2/id = 2
+
+[node name="LineEdit" type="LineEdit" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1710476617]
+layout_mode = 2
+size_flags_horizontal = 3
+editable = false
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=1055675644]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/VBoxContainer/PanelContainer" unique_id=1334099430]
+layout_mode = 2
+
+[node name="day" type="Control" parent="MarginContainer/VBoxContainer/PanelContainer/ScrollContainer" unique_id=1501966909]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ScrollContainer2" type="ScrollContainer" parent="MarginContainer/VBoxContainer/PanelContainer" unique_id=11113631]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/PanelContainer/ScrollContainer2" unique_id=2078543944]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="GridContainer" type="GridContainer" parent="MarginContainer/VBoxContainer/PanelContainer" unique_id=1359037104]
+layout_mode = 2
+columns = 7
