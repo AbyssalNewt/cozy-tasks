@@ -10,6 +10,7 @@ public partial class CalendarViewController : Control
 {
 	[Export] private TextureButton _closeButton = null!;
 	[Export] private TextureButton _prevButton = null!;
+	[Export] private LineEdit _periodLabel = null!;
 	[Export] private Button _todayButton = null!;
 	[Export] private TextureButton _nextButton = null!;
 	[Export] private OptionButton _viewModeOption = null!;
@@ -188,7 +189,7 @@ public partial class CalendarViewController : Control
 
 		var (start, end, label) = GetRange(_anchorDate, _mode);
 
-		// _periodLabel.Text = label;
+		_periodLabel.Text = label;
 
 		List<TaskInstanceViewModel> items = TaskManager.Instance
 			.GetMonthViewInstances(start, end)
@@ -462,7 +463,8 @@ public partial class CalendarViewController : Control
 			col.AddChild(track);
 
 			// Horizontal hour markings.
-			AddHourGrid(track, weekScale, labelWidth: 42f);
+			if (i==0) AddHourGrid(track, weekScale, labelWidth: 42f);
+			else AddHourGrid(track, weekScale);
 
 			// Vertical separator at the right edge of each day.
 			if (i < 6)
@@ -564,7 +566,7 @@ public partial class CalendarViewController : Control
 					vm.ScheduledDateTime.TimeOfDay,
 					duration,
 					weekScale,
-					leftMargin: 44f,
+					leftMargin: i==0? 44f:2f,
 					rightMargin: 2f,
 					minHeight: 18f,
 					laneIndex: lane,

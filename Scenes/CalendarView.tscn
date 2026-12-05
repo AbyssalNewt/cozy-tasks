@@ -28,7 +28,7 @@ region = Rect2(1632, 621, 48, 51)
 atlas = ExtResource("2_frb3x")
 region = Rect2(1728, 624, 48, 48)
 
-[node name="Control" type="Control" unique_id=1722837632 node_paths=PackedStringArray("_closeButton", "_prevButton", "_todayButton", "_nextButton", "_viewModeOption", "_dayViewRoot", "_weekViewRoot", "_monthViewRoot", "_dayList", "_weekColumnsContainer", "_monthGrid")]
+[node name="Control" type="Control" unique_id=1722837632 node_paths=PackedStringArray("_closeButton", "_prevButton", "_periodLabel", "_todayButton", "_nextButton", "_viewModeOption", "_dayViewRoot", "_weekViewRoot", "_monthViewRoot", "_dayList", "_weekColumnsContainer", "_monthGrid")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,6 +38,7 @@ grow_vertical = 2
 script = ExtResource("1_lp67k")
 _closeButton = NodePath("MarginContainer/VBoxContainer/HBoxContainer/close")
 _prevButton = NodePath("MarginContainer/VBoxContainer/HBoxContainer/prev")
+_periodLabel = NodePath("MarginContainer/VBoxContainer/HBoxContainer/LineEdit")
 _todayButton = NodePath("MarginContainer/VBoxContainer/HBoxContainer/today")
 _nextButton = NodePath("MarginContainer/VBoxContainer/HBoxContainer/next")
 _viewModeOption = NodePath("MarginContainer/VBoxContainer/HBoxContainer/OptionButton")
@@ -98,6 +99,8 @@ popup/item_2/id = 2
 
 [node name="LineEdit" type="LineEdit" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1710476617]
 layout_mode = 2
+size_flags_horizontal = 3
+editable = false
 
 [node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=1055675644]
 layout_mode = 2

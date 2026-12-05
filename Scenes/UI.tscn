@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://cx60ft0d6f3d6" path="res://Assets/UI/Modern_UI_Style_2_48x48.png" id="2_hfhsn"]
 [ext_resource type="PackedScene" uid="uid://dndi5a8x26v5v" path="res://Scenes/TaskList.tscn" id="3_qwshj"]
 [ext_resource type="PackedScene" uid="uid://c4387y27fdjln" path="res://Scenes/FurnitureCatalog.tscn" id="4_hfhsn"]
-[ext_resource type="PackedScene" uid="uid://bob4igml4h04p" path="res://CalendarView.tscn" id="6_xjg7p"]
+[ext_resource type="PackedScene" uid="uid://53kcv11s3rp5" path="res://Scenes/CalendarView.tscn" id="6_48q88"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_y0c3o"]
 atlas = ExtResource("2_hfhsn")
@@ -38,7 +38,7 @@ _taskDrawer = NodePath("Control/List")
 _openFurnitureButton = NodePath("Control/VBoxContainer/Furniture")
 _furnitureDrawer = NodePath("Control/Catalog")
 _openCalendarButton = NodePath("Control/VBoxContainer/Schedule")
-_calendarDrawer = NodePath("Control/Calendar")
+_calendarDrawer = NodePath("Control/Control")
 
 [node name="Control" type="Control" parent="." unique_id=201673364]
 layout_mode = 3
@@ -81,6 +81,6 @@ grow_horizontal = 1
 visible = false
 layout_mode = 0
 
-[node name="Calendar" parent="Control" unique_id=1722837632 instance=ExtResource("6_xjg7p")]
+[node name="Control" parent="Control" unique_id=1722837632 instance=ExtResource("6_48q88")]
 visible = false
 layout_mode = 1
